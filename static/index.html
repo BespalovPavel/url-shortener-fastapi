@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Сократи ссылку</title>
+    <style>
+      :root {
+        --bg: #f4f6fb;
+        --card: #ffffff;
+        --text: #0f172a;
+        --muted: #64748b;
+        --border: #e2e8f0;
+        --accent: #4f46e5;
+        --accent-hover: #4338ca;
+        --accent-soft: #eef2ff;
+        --success: #15803d;
+        --success-bg: #f0fdf4;
+        --success-border: #bbf7d0;
+        --error: #b91c1c;
+        --error-bg: #fef2f2;
+        --error-border: #fecaca;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 20px;
+        font-family:
+          Inter,
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          Roboto,
+          sans-serif;
+        color: var(--text);
+        background:
+          radial-gradient(circle at 20% 20%, #e0e7ff 0%, transparent 45%),
+          radial-gradient(circle at 80% 80%, #dbeafe 0%, transparent 45%),
+          var(--bg);
+      }
+
+      .card {
+        width: 100%;
+        max-width: 460px;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 32px 28px;
+        box-shadow:
+          0 20px 45px -20px rgba(15, 23, 42, 0.14),
+          0 4px 12px -4px rgba(15, 23, 42, 0.06);
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 11px;
+        margin-bottom: 14px;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--accent);
+        background: var(--accent-soft);
+        border-radius: 999px;
+      }
+
+      h1 {
+        font-size: 26px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        margin-bottom: 8px;
+      }
+
+      .subtitle {
+        font-size: 14px;
+        line-height: 1.5;
+        color: var(--muted);
+        margin-bottom: 24px;
+      }
+
+      form {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .input-wrap input {
+        width: 100%;
+        padding: 13px 15px;
+        font-size: 15px;
+        color: var(--text);
+        background: #f8fafc;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        outline: none;
+        transition:
+          border-color 0.15s ease,
+          box-shadow 0.15s ease,
+          background 0.15s ease;
+      }
+
+      .input-wrap input::placeholder {
+        color: #94a3b8;
+      }
+
+      .input-wrap input:focus {
+        background: #fff;
+        border-color: var(--accent);
+        box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.12);
+      }
+
+      button[type="submit"] {
+        width: 100%;
+        padding: 13px 16px;
+        font-size: 15px;
+        font-weight: 600;
+        color: #fff;
+        background: var(--accent);
+        border: none;
+        border-radius: 12px;
+        cursor: pointer;
+        transition:
+          background 0.15s ease,
+          transform 0.1s ease,
+          opacity 0.15s ease;
+      }
+
+      button[type="submit"]:hover:not(:disabled) {
+        background: var(--accent-hover);
+      }
+
+      button[type="submit"]:active:not(:disabled) {
+        transform: translateY(1px);
+      }
+
+      button[type="submit"]:disabled {
+        opacity: 0.7;
+        cursor: not-allowed;
+      }
+
+      .error {
+        display: none;
+        margin-top: 14px;
+        padding: 11px 14px;
+        font-size: 13.5px;
+        color: var(--error);
+        background: var(--error-bg);
+        border: 1px solid var(--error-border);
+        border-radius: 12px;
+      }
+
+      .result {
+        display: none;
+        margin-top: 20px;
+        padding: 16px;
+        background: var(--success-bg);
+        border: 1px solid var(--success-border);
+        border-radius: 14px;
+        animation: fadeUp 0.25s ease;
+      }
+
+      .result-label {
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--success);
+        margin-bottom: 10px;
+      }
+
+      .result-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .short-link {
+        flex: 1;
+        min-width: 0;
+        padding: 10px 12px;
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--text);
+        text-decoration: none;
+        background: #fff;
+        border: 1px solid var(--success-border);
+        border-radius: 10px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .short-link:hover {
+        border-color: var(--success);
+      }
+
+      .copy-btn {
+        flex-shrink: 0;
+        padding: 10px 14px;
+        font-size: 13.5px;
+        font-weight: 600;
+        color: var(--success);
+        background: #fff;
+        border: 1px solid var(--success-border);
+        border-radius: 10px;
+        cursor: pointer;
+        transition:
+          background 0.15s ease,
+          color 0.15s ease;
+      }
+
+      .copy-btn:hover {
+        background: var(--success);
+        color: #fff;
+      }
+
+      .show {
+        display: block;
+      }
+
+      @keyframes fadeUp {
+        from {
+          opacity: 0;
+          transform: translateY(6px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <span class="badge">⚡ Быстрый редирект</span>
+      <h1>Сократи ссылку</h1>
+      <p class="subtitle">
+        Вставьте длинный URL — мы превратим его в аккуратную короткую ссылку за
+        долю секунды.
+      </p>
+
+      <form id="shorten-form">
+        <div class="input-wrap">
+          <input
+            id="long-url"
+            type="url"
+            placeholder="https://example.com/very/long/link"
+            autocomplete="off"
+            required
+          />
+        </div>
+        <button id="submit-btn" type="submit">Сократить</button>
+      </form>
+
+      <div id="error-box" class="error" role="alert"></div>
+
+      <section id="result-box" class="result" aria-live="polite">
+        <div class="result-label">Вот ваша короткая ссылка</div>
+        <div class="result-row">
+          <a
+            id="short-link"
+            class="short-link"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+          ></a>
+          <button id="copy-btn" class="copy-btn" type="button">
+            Копировать
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      const form = document.getElementById("shorten-form");
+      const input = document.getElementById("long-url");
+      const submitBtn = document.getElementById("submit-btn");
+      const errorBox = document.getElementById("error-box");
+      const resultBox = document.getElementById("result-box");
+      const shortLink = document.getElementById("short-link");
+      const copyBtn = document.getElementById("copy-btn");
+
+      let currentShortUrl = "";
+      let copyTimer = null;
+
+      function showError(message) {
+        errorBox.textContent = message;
+        errorBox.classList.add("show");
+        resultBox.classList.remove("show");
+      }
+
+      function hideError() {
+        errorBox.classList.remove("show");
+        errorBox.textContent = "";
+      }
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        hideError();
+
+        const longUrl = input.value.trim();
+        if (!longUrl) return;
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Сокращаем...";
+
+        try {
+          const response = await fetch("/short_url", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ long_url: longUrl }),
+          });
+
+          let payload = null;
+          try {
+            payload = await response.json();
+          } catch {
+            payload = null;
+          }
+
+          if (!response.ok) {
+            let message = "Не удалось сократить ссылку. Попробуйте ещё раз.";
+
+            if (typeof payload?.detail === "string") {
+              message = payload.detail;
+            } else if (response.status === 422) {
+              message = "Введите корректный http:// или https:// адрес.";
+            }
+
+            showError(message);
+            return;
+          }
+
+          const slug = payload?.data;
+          if (typeof slug !== "string" || !slug) {
+            showError("Сервер вернул некорректный ответ.");
+            return;
+          }
+
+          currentShortUrl = `${window.location.origin}/${encodeURIComponent(slug)}`;
+          shortLink.href = currentShortUrl;
+          shortLink.textContent = currentShortUrl;
+
+          copyBtn.textContent = "Копировать";
+          resultBox.classList.remove("show");
+          void resultBox.offsetWidth; // перезапуск анимации при повторном запросе
+          resultBox.classList.add("show");
+        } catch {
+          showError("Ошибка соединения с сервером.");
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Сократить";
+        }
+      });
+
+      copyBtn.addEventListener("click", async () => {
+        if (!currentShortUrl) return;
+
+        try {
+          await navigator.clipboard.writeText(currentShortUrl);
+          copyBtn.textContent = "Скопировано!";
+          clearTimeout(copyTimer);
+          copyTimer = setTimeout(() => {
+            copyBtn.textContent = "Копировать";
+          }, 1800);
+        } catch {
+          showError(
+            "Не удалось скопировать автоматически — выделите ссылку вручную.",
+          );
+        }
+      });
+    </script>
+  </body>
+</html>
